@@ -1146,7 +1146,17 @@ async function importBackup(file) {
     const hadController = !!navigator.serviceWorker.controller;
     let reloaded = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
-    try { navigator.serviceWorker.register("sw.js").then((r) => r.update()).catch(() => {}); } catch {}
+    try {
+      navigator.serviceWorker.register("sw.js").then((reg) => {
+        reg.update();
+        // A home-screen app often resumes from the background instead of relaunching, so also look
+        // for a new version whenever it comes back to the front (at most every 10 minutes).
+        let lastCheck = Date.now();
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible" && Date.now() - lastCheck > 600000) { lastCheck = Date.now(); reg.update().catch(() => {}); }
+        });
+      }).catch(() => {});
+    } catch {}
   }
   route();
 })();
