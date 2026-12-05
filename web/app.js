@@ -15,6 +15,7 @@ const I = {
   sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>',
   temp: '<svg viewBox="0 0 24 24"><path d="M14 14V5a2 2 0 00-4 0v9a4 4 0 104 0z"/></svg>',
   soil: '<svg viewBox="0 0 24 24"><path d="M3 18h18M5 14h14M8 10h8"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>',
   alert: '<svg viewBox="0 0 24 24"><path d="M12 3l9 16H3L12 3zM12 10v4M12 17v.5"/></svg>',
   bug: '<svg viewBox="0 0 24 24"><rect x="8" y="7" width="8" height="12" rx="4"/><path d="M12 7V4M4 12h4M16 12h4M5 7l3 2M19 7l-3 2M5 18l3-2M19 18l-3-2"/></svg>',
   search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>',
@@ -359,11 +360,15 @@ async function renderGarden() {
         <button type="button" class="btn small" id="pickAll">All shown</button>
         <button type="button" class="btn small" id="pickNone">Clear</button>
       </div>
-    </div>` : `<button type="button" class="btn block bulk-btn" id="bulkBtn">${I.drop} Log watering or feeding for several plants</button>`}
-    <h3 class="sec-h" id="needH">Needs attention <span class="n">${need.length}</span>${lateN ? ` <span class="badge late">${lateN} late</span>` : ""}</h3>
+    </div>` : ""}
+    <div class="sec-h" id="needH">
+      <h3>Needs attention <span class="n">${need.length}</span></h3>
+      ${lateN ? `<span class="badge late">${lateN} late</span>` : ""}
+      ${picking ? "" : `<button type="button" class="btn small bulk-btn" id="bulkBtn" aria-label="Log watering or feeding for several plants">${I.check}Log several</button>`}
+    </div>
     ${need.length ? `<div class="tiles" id="needTiles">${need.map(tileHTML).join("")}</div>`
       : `<p class="muted all-done">${I.leaf} Nothing needs you today.</p>`}
-    ${fine.length ? `<h3 class="sec-h">All good <span class="n">${fine.length}</span></h3>
+    ${fine.length ? `<div class="sec-h"><h3>All good <span class="n">${fine.length}</span></h3></div>
     <div class="tiles" id="okTiles">${fine.map(tileHTML).join("")}</div>` : ""}
     <p class="small muted legend"><span class="chip late">${I.drop}late</span> <span class="chip due">${I.drop}today</span> <span class="chip soon">${I.drop}3d</span> next care · <span class="legend-kid">${I.alert}</span> keep away from kids</p>
     ${picking ? "" : outlook}
@@ -514,7 +519,7 @@ async function renderPlant(id) {
     </div>
 
     <div class="actions">
-      <button class="action water" data-act="water">${I.drop}Water now<small>${water ? "~" + water.ml + " ml" : "Set pot size"}</small></button>
+      <button class="action primary" data-act="water">${I.drop}Water now<small>${water ? "~" + water.ml + " ml" : "Set pot size"}</small></button>
       <button class="action" data-act="fertilize">${I.feed}Fertilize<small>${fertilizePaused(plant) ? "Winter rest" : "Choose feed"}</small></button>
       <button class="action" data-act="note">${I.camera}Note / photo<small>Growth journal</small></button>
     </div>
