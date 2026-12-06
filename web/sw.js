@@ -2,12 +2,13 @@
 // It never sends data anywhere; it only serves the files listed below.
 // BUILD is a hash of every cached file. Run `node tests/helpers/stamp.js` after changing any app file;
 // the unit tests fail (and block publishing) if it is stale, so phones always pick up the update.
-const BUILD = "b1fd7fd0fa31";
+const BUILD = "b2ab9ccce0c6";
 const VERSION = "botanica-" + BUILD;
 const FILES = [
   "./",
   "./index.html",
   "./styles.css",
+  "./theme.js",
   "./core.js",
   "./app.js",
   "./plants_database.json",

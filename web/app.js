@@ -999,6 +999,12 @@ async function renderSettings() {
   view().innerHTML = `
     ${standalone ? "" : `<div class="callout info">${I.alert}<p><b>Install Botanica:</b> in Safari tap the Share button, then <b>Add to Home Screen</b>. It then opens full-screen and works with no internet.</p></div>`}
     <div class="section">
+      <h3>Appearance</h3>
+      <div class="seg" id="themeSeg" role="radiogroup" aria-label="Appearance">${[["auto", "Automatic"], ["light", "Light"], ["dark", "Dark"]].map(([k, v]) =>
+        `<label><input type="radio" name="theme" value="${k}" ${window.BotanicaTheme && BotanicaTheme.current() === k ? "checked" : ""}><span>${v}</span></label>`).join("")}</div>
+      <p class="small muted mt">Automatic follows your iPhone's Light or Dark setting.</p>
+    </div>
+    <div class="section">
       <h3>Your data</h3>
       <div class="panel">
         <div class="row"><div class="ico">${I.leaf}</div><div class="txt"><b>${plants.length} plant${plants.length === 1 ? "" : "s"}</b><span>${esc(usage || "Stored only on this phone")}</span></div></div>
@@ -1030,6 +1036,8 @@ async function renderSettings() {
         <dt>Privacy</dt><dd>No accounts, no tracking, no cloud. Everything stays on this phone.</dd>
       </dl></div>
     </div>`;
+
+  $("#themeSeg").addEventListener("change", (e) => { if (e.target.name === "theme" && window.BotanicaTheme) BotanicaTheme.set(e.target.value); });
 
   // Show which build this phone is running (the cache name holds the content hash of the app files).
   try { const key = (await caches.keys()).find((k) => k.startsWith("botanica-")); if (key) $("#appVersion").textContent = `${APP_VERSION} (build ${key.slice(9)})`; } catch {}

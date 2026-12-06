@@ -470,3 +470,35 @@ test("log several: water the plants that are due in one go (each its own ml), fe
   await clean(page);
   await ctx.close();
 });
+
+test("appearance: Automatic follows the phone, Light and Dark override it and survive a reload", { skip }, async () => {
+  const { ctx, page } = await phone();
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const LIGHT = "rgb(247, 244, 238)", DARK = "rgb(22, 21, 19)";
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto(base + "/#/settings");
+  await page.waitForSelector("#themeSeg");
+  assert.equal(await page.$eval("#themeSeg input:checked", (e) => e.value), "auto");
+  assert.equal(await bg(), DARK, "automatic follows the phone's dark setting");
+
+  await page.click('#themeSeg label:has(input[value="light"])');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+  assert.equal(await bg(), LIGHT, "light overrides a dark phone");
+  await page.reload();
+  await page.waitForSelector("#themeSeg");
+  assert.equal(await bg(), LIGHT, "the choice survives a reload");
+  assert.equal(await page.$eval("#themeSeg input:checked", (e) => e.value), "light");
+
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.click('#themeSeg label:has(input[value="dark"])');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+  assert.equal(await bg(), DARK, "dark overrides a light phone");
+
+  await page.click('#themeSeg label:has(input[value="auto"])');
+  await page.waitForFunction(() => !document.documentElement.dataset.theme);
+  assert.equal(await bg(), LIGHT, "back to following the phone");
+  await page.emulateMedia({ colorScheme: "dark" });
+  assert.equal(await bg(), DARK);
+  await clean(page);
+  await ctx.close();
+});
